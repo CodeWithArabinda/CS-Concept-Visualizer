@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Shuffle } from 'lucide-react';
 import { TopicMeta } from '../../data/topics';
 import { VisualizerShell } from '../../components/VisualizerShell';
@@ -12,8 +13,21 @@ function makeArray(sorted: boolean): number[] {
 
 export default function SearchingVisualizer({ topic }: { topic: TopicMeta }) {
   const isSortedAlgo = topic.id !== 'linear-search';
-  const [array, setArray] = useState<number[]>(() => makeArray(isSortedAlgo));
-  const [target, setTarget] = useState<number>(() => array[Math.floor(array.length * 0.65)]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [array, setArray] = useState<number[]>(() => {
+    const raw = searchParams.get('arr');
+    if (raw) {
+      const nums = raw.split(',').map(Number).filter((n) => !Number.isNaN(n));
+      if (nums.length >= 2) return isSortedAlgo ? nums.sort((a, b) => a - b) : nums;
+    }
+    return makeArray(isSortedAlgo);
+  });
+  const [target, setTarget] = useState<number>(() => {
+    const t = Number(searchParams.get('target'));
+    return !Number.isNaN(t) && searchParams.get('target') !== null
+      ? t
+      : array[Math.floor(array.length * 0.65)];
+  });
 
   const steps = useMemo(
     () => generateSearchSteps(topic.id, array, target),
@@ -25,8 +39,10 @@ export default function SearchingVisualizer({ topic }: { topic: TopicMeta }) {
 
   const handleRandomize = () => {
     const next = makeArray(isSortedAlgo);
+    const nextTarget = next[Math.floor(Math.random() * next.length)];
     setArray(next);
-    setTarget(next[Math.floor(Math.random() * next.length)]);
+    setTarget(nextTarget);
+    setSearchParams({ arr: next.join(','), target: String(nextTarget) }, { replace: true });
     playback.reset();
   };
 

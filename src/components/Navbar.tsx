@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Cpu, Moon, Sun, Sparkles } from 'lucide-react';
+import { Cpu, Moon, Sun, Sparkles, GitCompare } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { TOPICS } from '../data/topics';
 
@@ -24,7 +24,14 @@ export function Navbar() {
           </div>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/compare"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            <GitCompare className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <span className="hidden sm:inline">Compare</span>
+          </Link>
           <button
             onClick={toggleTheme}
             aria-label="Toggle dark mode"

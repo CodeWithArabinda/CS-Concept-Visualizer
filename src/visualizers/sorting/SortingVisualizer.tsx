@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Shuffle } from 'lucide-react';
 import { TopicMeta } from '../../data/topics';
 import { VisualizerShell } from '../../components/VisualizerShell';
@@ -9,9 +10,21 @@ function randomArray(size = 16): number[] {
   return Array.from({ length: size }, () => Math.floor(Math.random() * 88) + 12);
 }
 
+function parseArrParam(param: string | null): number[] | null {
+  if (!param) return null;
+  const nums = param
+    .split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 999)
+    .slice(0, 30);
+  return nums.length >= 2 ? nums : null;
+}
+
 export default function SortingVisualizer({ topic }: { topic: TopicMeta }) {
-  const [size, setSize] = useState(16);
-  const [inputArray, setInputArray] = useState<number[]>(() => randomArray(16));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialFromUrl = parseArrParam(searchParams.get('arr'));
+  const [inputArray, setInputArray] = useState<number[]>(() => initialFromUrl ?? randomArray(16));
+  const [size, setSize] = useState(inputArray.length);
   const [customText, setCustomText] = useState('');
 
   const steps = useMemo(
@@ -23,9 +36,15 @@ export default function SortingVisualizer({ topic }: { topic: TopicMeta }) {
   const current = steps[playback.stepIndex] ?? steps[0];
   const maxVal = Math.max(...current.array, 100);
 
-  const handleRandomize = (newSize = size) => {
-    setInputArray(randomArray(newSize));
+  const updateArray = (next: number[]) => {
+    setInputArray(next);
+    setSize(next.length);
+    setSearchParams({ arr: next.join(',') }, { replace: true });
     playback.reset();
+  };
+
+  const handleRandomize = (newSize = size) => {
+    updateArray(randomArray(newSize));
   };
 
   const handleApplyCustom = () => {
@@ -35,9 +54,7 @@ export default function SortingVisualizer({ topic }: { topic: TopicMeta }) {
       .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 999)
       .slice(0, 30);
     if (parsed.length >= 2) {
-      setInputArray(parsed);
-      setSize(parsed.length);
-      playback.reset();
+      updateArray(parsed);
     }
   };
 

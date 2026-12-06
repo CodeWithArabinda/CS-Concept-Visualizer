@@ -17,6 +17,7 @@ const BacktrackingVisualizer = lazy(
 );
 const OSVisualizer = lazy(() => import('./visualizers/os/OSVisualizer'));
 const NetworksVisualizer = lazy(() => import('./visualizers/networks/NetworksVisualizer'));
+const ComparePage = lazy(() => import('./pages/ComparePage'));
 
 function VisualizerRoute() {
   const { category, id } = useParams<{ category: string; id: string }>();
@@ -62,6 +63,7 @@ export default function App() {
             >
               <Routes>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/compare" element={<ComparePage />} />
                 <Route path="/:category/:id" element={<VisualizerRoute />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

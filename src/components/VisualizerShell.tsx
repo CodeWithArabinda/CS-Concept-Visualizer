@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,8 +9,15 @@ import {
   RotateCcw,
   Clock,
   HardDrive,
+  Maximize2,
+  Minimize2,
+  Share2,
+  Check,
+  Code2,
+  Copy,
 } from 'lucide-react';
 import { TopicMeta, getCategoryById } from '../data/topics';
+import { CodeLang, getCodeSnippets } from '../data/codeSnippets';
 
 interface PlaybackProps {
   stepIndex: number;
@@ -46,24 +53,94 @@ export function VisualizerShell({
   children,
 }: VisualizerShellProps) {
   const category = getCategoryById(topic.category);
+  const [projectorMode, setProjectorMode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showCode, setShowCode] = useState(false);
+  const [codeLang, setCodeLang] = useState<CodeLang>('python');
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const snippets = getCodeSnippets(
+    topic.id,
+    topic.title,
+    topic.timeComplexity,
+    topic.spaceComplexity
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'Escape' && projectorMode) {
+        setProjectorMode(false);
+      } else if (e.key === 'p' || e.key === 'P') {
+        setProjectorMode((v) => !v);
+      } else if (playback) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          playback.onTogglePlay();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          playback.onStepForward();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          playback.onStepBack();
+        } else if (e.key === 'r' || e.key === 'R') {
+          playback.onReset();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [playback, projectorMode]);
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard failures in restricted contexts
+    }
+  };
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(snippets[codeLang]);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const wrapperClass = projectorMode
+    ? 'fixed inset-0 z-50 bg-white dark:bg-slate-950 overflow-y-auto px-6 sm:px-10 py-6 space-y-5'
+    : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <div className={wrapperClass}>
       {/* Breadcrumb & Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span>{category?.label}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          {!projectorMode && (
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Dashboard
+              </Link>
+              <span>/</span>
+              <span>{category?.label}</span>
+            </div>
+          )}
+          <h1
+            className={`${
+              projectorMode ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'
+            } font-extrabold tracking-tight text-slate-900 dark:text-white`}
+          >
             {topic.title}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
@@ -80,6 +157,51 @@ export function VisualizerShell({
             <HardDrive className="w-3.5 h-3.5 text-emerald-500" />
             Space: {topic.spaceComplexity}
           </span>
+          <button
+            onClick={() => setShowCode((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+              showCode
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Code2 className="w-3.5 h-3.5" />
+            Code
+          </button>
+          <button
+            onClick={handleCopyLink}
+            title="Copy shareable lecture link"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-500" /> Copied
+              </>
+            ) : (
+              <>
+                <Share2 className="w-3.5 h-3.5" /> Share
+              </>
+            )}
+          </button>
+          <button
+            onClick={() => setProjectorMode((v) => !v)}
+            title="Projector Mode (Shortcut: P)"
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+              projectorMode
+                ? 'bg-amber-500 text-slate-950 border-amber-500'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            {projectorMode ? (
+              <>
+                <Minimize2 className="w-3.5 h-3.5" /> Exit Projector
+              </>
+            ) : (
+              <>
+                <Maximize2 className="w-3.5 h-3.5" /> Projector
+              </>
+            )}
+          </button>
         </div>
       </div>
 
@@ -93,6 +215,7 @@ export function VisualizerShell({
               <div className="flex items-center gap-2">
                 <button
                   onClick={playback.onTogglePlay}
+                  title="Play / Pause (Space)"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
                 >
                   {playback.isPlaying ? (
@@ -108,7 +231,7 @@ export function VisualizerShell({
                 <button
                   onClick={playback.onStepBack}
                   disabled={playback.isAtStart}
-                  title="Step Backward"
+                  title="Step Backward (←)"
                   className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -116,19 +239,22 @@ export function VisualizerShell({
                 <button
                   onClick={playback.onStepForward}
                   disabled={playback.isAtEnd}
-                  title="Step Forward"
+                  title="Step Forward (→)"
                   className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
                 <button
                   onClick={playback.onReset}
-                  title="Reset"
+                  title="Reset (R)"
                   className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span className="hidden sm:inline">Reset</span>
                 </button>
+                <span className="hidden lg:inline text-[11px] text-slate-400 ml-2">
+                  Keys: Space / ← / → / R / P
+                </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -160,7 +286,11 @@ export function VisualizerShell({
           {explanation && (
             <div className="lg:col-span-2 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 rounded-2xl px-4 py-3 flex items-center gap-3">
               <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0 animate-pulse" />
-              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+              <p
+                className={`${
+                  projectorMode ? 'text-base sm:text-lg' : 'text-sm'
+                } font-medium text-slate-800 dark:text-slate-200`}
+              >
                 {explanation}
               </p>
             </div>
@@ -180,18 +310,70 @@ export function VisualizerShell({
         </div>
       )}
 
-      {/* Main Visualization Canvas */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
-        {children}
+      {/* Main Canvas + Optional Code Panel */}
+      <div className={`grid grid-cols-1 ${showCode ? 'xl:grid-cols-3' : ''} gap-5`}>
+        <div
+          className={`${
+            showCode ? 'xl:col-span-2' : ''
+          } bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm`}
+        >
+          {children}
 
-        {legend && legend.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600 dark:text-slate-400">
-            {legend.map((item) => (
-              <div key={item.label} className="flex items-center gap-1.5">
-                <span className={`w-3 h-3 rounded-sm ${item.colorClass}`} />
-                <span>{item.label}</span>
+          {legend && legend.length > 0 && (
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+              {legend.map((item) => (
+                <div key={item.label} className="flex items-center gap-1.5">
+                  <span className={`w-3 h-3 rounded-sm ${item.colorClass}`} />
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {showCode && (
+          <div className="bg-slate-950 text-slate-100 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg">
+                {(['python', 'cpp', 'java'] as CodeLang[]).map((lang) => (
+                  <button
+                    key={lang}
+                    onClick={() => setCodeLang(lang)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                      codeLang === lang
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {lang === 'cpp' ? 'C++' : lang === 'python' ? 'Python' : 'Java'}
+                  </button>
+                ))}
               </div>
-            ))}
+              <button
+                onClick={handleCopyCode}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 cursor-pointer"
+              >
+                {copiedCode ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" /> Copy
+                  </>
+                )}
+              </button>
+            </div>
+            <pre className="mt-3 text-xs font-mono leading-relaxed overflow-x-auto text-slate-200 flex-1">
+              {snippets[codeLang].split('\n').map((line, i) => (
+                <div key={i} className="flex gap-3">
+                  <span className="text-slate-600 select-none w-5 text-right shrink-0">
+                    {i + 1}
+                  </span>
+                  <span>{line}</span>
+                </div>
+              ))}
+            </pre>
           </div>
         )}
       </div>
