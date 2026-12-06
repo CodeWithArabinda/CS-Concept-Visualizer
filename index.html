@@ -1,209 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CS Concept Visualizer - Interactive Learning</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
-    <div class="bg-blob blob-1"></div>
-    <div class="bg-blob blob-2"></div>
-
-    <div class="container">
-        <div class="top-nav">
-            <button class="theme-toggle" id="themeToggle">
-                <span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span>
-            </button>
-        </div>
-
-        <header>
-            <h1>CS Concept Visualizer</h1>
-            <p>Master algorithms and data structures through interactive, real-time visualizations with a premium learning experience.</p>
-        </header>
-
-        <main class="dashboard">
-            <!-- Data Structures -->
-            <section class="category">
-                <h2>Data Structures</h2>
-                <div class="grid">
-                    <a href="cs-visual-learning-lab/data-structures/stack/index.html" class="card">
-                        <div class="icon">📚</div>
-                        <h3>Stack</h3>
-                        <p>LIFO (Last In, First Out) structure with interactive push/pop.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/data-structures/queue/index.html" class="card">
-                        <div class="icon">🚶‍♂️</div>
-                        <h3>Queue</h3>
-                        <p>FIFO (First In, First Out) structure with enqueue/dequeue operations.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/data-structures/linked-list/index.html" class="card">
-                        <div class="icon">🔗</div>
-                        <h3>Linked List</h3>
-                        <p>Linear collection of dynamic nodes and pointers.</p>
-                    </a>
-                    <a href="#" class="card" onclick="alert('Heap visualizer coming soon!'); return false;">
-                        <div class="icon">⛰️</div>
-                        <h3>Heap</h3>
-                        <p>Tree-based data structure satisfying the heap property.</p>
-                    </a>
-                </div>
-            </section>
-
-            <!-- Sorting -->
-            <section class="category">
-                <h2>Sorting Algorithms</h2>
-                <div class="grid">
-                    <a href="cs-visual-learning-lab/sorting/bubble-sort.html" class="card">
-                        <div class="icon">🧼</div>
-                        <h3>Bubble Sort</h3>
-                        <p>Simple comparison-based sorting with element swapping.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/sorting/Selection Sort.html" class="card">
-                        <div class="icon">🎯</div>
-                        <h3>Selection Sort</h3>
-                        <p>In-place comparison sort finding the minimum element.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/sorting/quick-sort.html" class="card">
-                        <div class="icon">⚡</div>
-                        <h3>Quick Sort</h3>
-                        <p>Efficient divide and conquer sorting algorithm.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/sorting/merge-sort.html" class="card">
-                        <div class="icon">🧩</div>
-                        <h3>Merge Sort</h3>
-                        <p>Stable divide and conquer sorting with O(n log n) time.</p>
-                    </a>
-                </div>
-            </section>
-
-            <!-- Searching -->
-            <section class="category">
-                <h2>Searching Algorithms</h2>
-                <div class="grid">
-                    <a href="cs-visual-learning-lab/searching/linear-search.html" class="card">
-                        <div class="icon">🔍</div>
-                        <h3>Linear Search</h3>
-                        <p>Sequential search through elements one by one.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/searching/binary-search.html" class="card">
-                        <div class="icon">⚖️</div>
-                        <h3>Binary Search</h3>
-                        <p>Logarithmic search dividing sorted lists in half.</p>
-                    </a>
-                </div>
-            </section>
-
-            <!-- Backtracking -->
-            <section class="category">
-                <h2>Backtracking</h2>
-                <div class="grid">
-                    <a href="cs-visual-learning-lab/backtracking/n-queens/N-Queens Algorithm Visualizer.html" class="card">
-                        <div class="icon">👑</div>
-                        <h3>N-Queens</h3>
-                        <p>Classic chess puzzle to place N queens without attacks.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/backtracking/rat-in-maze/index.html" class="card">
-                        <div class="icon">🐀</div>
-                        <h3>Rat in a Maze</h3>
-                        <p>Find a valid path through a complex grid maze.</p>
-                    </a>
-                </div>
-            </section>
-
-            <!-- Graph Algorithms -->
-            <section class="category">
-                <h2>Graph Algorithms</h2>
-                <div class="grid">
-                    <a href="cs-visual-learning-lab/graph-algorithms/bfs.html" class="card">
-                        <div class="icon">🌐</div>
-                        <h3>BFS</h3>
-                        <p>Level-by-level Breadth-First Search traversal.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/graph-algorithms/dfs.html" class="card">
-                        <div class="icon">🌲</div>
-                        <h3>DFS</h3>
-                        <p>Deep-dive tree and graph Depth-First Search exploration.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/graph-algorithms/dijkstra.html" class="card">
-                        <div class="icon">🛣️</div>
-                        <h3>Dijkstra's</h3>
-                        <p>Find the shortest path between nodes with non-negative edges.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/graph-algorithms/kruskal.html" class="card">
-                        <div class="icon">🏗️</div>
-                        <h3>Kruskal's MST</h3>
-                        <p>Greedy optimization to find the Minimum Spanning Tree.</p>
-                    </a>
-                    <a href="cs-visual-learning-lab/graph-algorithms/warshall.html" class="card">
-                        <div class="icon">🔄</div>
-                        <h3>Floyd-Warshall</h3>
-                        <p>Dynamic programming for all-pairs shortest paths.</p>
-                    </a>
-                </div>
-            </section>
-
-            <!-- Operating Systems -->
-            <section class="category">
-                <h2>Operating Systems</h2>
-                <div class="grid">
-                    <a href="#" class="card" onclick="alert('CPU Scheduling coming soon!'); return false;">
-                        <div class="icon">💻</div>
-                        <h3>CPU Scheduling</h3>
-                        <p>Process management optimization techniques.</p>
-                    </a>
-                    <a href="#" class="card" onclick="alert('Page Replacement coming soon!'); return false;">
-                        <div class="icon">📖</div>
-                        <h3>Page Replacement</h3>
-                        <p>Memory management and optimization algorithms.</p>
-                    </a>
-                </div>
-            </section>
-        </main>
-
-        <footer>
-            <p>&copy; 2026 CS Concept Visualizer. Building the fundamentals visually.</p>
-        </footer>
-    </div>
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="CS Concept Visualizer — Interactive, step-by-step visualizations for 56 Data Structures, Algorithms, Operating Systems, and Networking concepts." />
+    <title>CS Concept Visualizer — Interactive DSA & CS Learning</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
     <script>
-        const themeToggle = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        const themeText = document.getElementById('themeText');
-        
-        // System preference & saved setting
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        
-        // Setup initial theme
-        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            updateToggleUI('dark');
-        } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-            updateToggleUI('light');
+      // Prevent flash of wrong theme before React mounts
+      try {
+        const saved = localStorage.getItem('cs-viz-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
         }
-        
-        // Toggle theme on click
-        themeToggle.addEventListener('click', () => {
-            const currentTheme = document.documentElement.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            updateToggleUI(newTheme);
-        });
-
-        function updateToggleUI(theme) {
-            if (theme === 'dark') {
-                themeIcon.textContent = '☀️';
-                themeText.textContent = 'Light Mode';
-            } else {
-                themeIcon.textContent = '🌙';
-                themeText.textContent = 'Dark Mode';
-            }
-        }
+      } catch (e) {}
     </script>
-</body>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
