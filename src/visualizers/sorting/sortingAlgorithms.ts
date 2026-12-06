@@ -4,6 +4,7 @@ export interface SortStep {
   swapping: number[];
   sorted: number[];
   pivot?: number;
+  activeLine?: number;
   explanation: string;
   comparisons: number;
   swaps: number;
@@ -17,7 +18,8 @@ function snap(
   explanation: string,
   comparisons: number,
   swaps: number,
-  pivot?: number
+  pivot?: number,
+  activeLine?: number
 ): SortStep {
   return {
     array: [...array],
@@ -25,6 +27,7 @@ function snap(
     swapping,
     sorted: Array.from(sorted),
     pivot,
+    activeLine,
     explanation,
     comparisons,
     swaps,
@@ -47,16 +50,17 @@ export function generateSortSteps(algoId: string, initial: number[]): SortStep[]
         let swapped = false;
         for (let j = 0; j < n - i - 1; j++) {
           comparisons++;
-          steps.push(snap(arr, [j, j + 1], [], sorted, `Compare index ${j} (${arr[j]}) and ${j + 1} (${arr[j + 1]}).`, comparisons, swaps));
+          steps.push(snap(arr, [j, j + 1], [], sorted, `Compare index ${j} (${arr[j]}) and ${j + 1} (${arr[j + 1]}).`, comparisons, swaps, undefined, 6));
           if (arr[j] > arr[j + 1]) {
             [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
             swaps++;
             swapped = true;
-            steps.push(snap(arr, [], [j, j + 1], sorted, `Swap ${arr[j + 1]} and ${arr[j]} since ${arr[j + 1]} > ${arr[j]}.`, comparisons, swaps));
+            steps.push(snap(arr, [], [j, j + 1], sorted, `Swap ${arr[j + 1]} and ${arr[j]} since ${arr[j + 1]} > ${arr[j]}.`, comparisons, swaps, undefined, 7));
           }
         }
         sorted.add(n - 1 - i);
         if (!swapped) {
+          steps.push(snap(arr, [], [], sorted, 'No swaps in this pass — array is already sorted (early exit)!', comparisons, swaps, undefined, 10));
           for (let k = 0; k < n - 1 - i; k++) sorted.add(k);
           break;
         }
@@ -71,13 +75,13 @@ export function generateSortSteps(algoId: string, initial: number[]): SortStep[]
         let minIdx = i;
         for (let j = i + 1; j < n; j++) {
           comparisons++;
-          steps.push(snap(arr, [minIdx, j], [], sorted, `Check if ${arr[j]} < current min ${arr[minIdx]}.`, comparisons, swaps));
+          steps.push(snap(arr, [minIdx, j], [], sorted, `Check if ${arr[j]} < current min ${arr[minIdx]}.`, comparisons, swaps, undefined, 6));
           if (arr[j] < arr[minIdx]) minIdx = j;
         }
         if (minIdx !== i) {
           [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
           swaps++;
-          steps.push(snap(arr, [], [i, minIdx], sorted, `Swap minimum ${arr[i]} into index ${i}.`, comparisons, swaps));
+          steps.push(snap(arr, [], [i, minIdx], sorted, `Swap minimum ${arr[i]} into index ${i}.`, comparisons, swaps, undefined, 8));
         }
         sorted.add(i);
       }
@@ -91,18 +95,18 @@ export function generateSortSteps(algoId: string, initial: number[]): SortStep[]
       for (let i = 1; i < n; i++) {
         const key = arr[i];
         let j = i - 1;
-        steps.push(snap(arr, [i], [], sorted, `Pick key ${key} at index ${i} to insert into sorted prefix.`, comparisons, swaps));
+        steps.push(snap(arr, [i], [], sorted, `Pick key ${key} at index ${i} to insert into sorted prefix.`, comparisons, swaps, undefined, 3));
         while (j >= 0 && arr[j] > key) {
           comparisons++;
           arr[j + 1] = arr[j];
           swaps++;
-          steps.push(snap(arr, [j], [j, j + 1], sorted, `Shift ${arr[j]} right to index ${j + 1}.`, comparisons, swaps));
+          steps.push(snap(arr, [j], [j, j + 1], sorted, `Shift ${arr[j]} right to index ${j + 1}.`, comparisons, swaps, undefined, 6));
           j--;
         }
         if (j >= 0) comparisons++;
         arr[j + 1] = key;
         sorted.add(i);
-        steps.push(snap(arr, [], [j + 1], sorted, `Insert ${key} at index ${j + 1}.`, comparisons, swaps));
+        steps.push(snap(arr, [], [j + 1], sorted, `Insert ${key} at index ${j + 1}.`, comparisons, swaps, undefined, 8));
       }
       break;
     }

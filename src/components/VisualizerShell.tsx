@@ -15,9 +15,11 @@ import {
   Check,
   Code2,
   Copy,
+  Lightbulb,
 } from 'lucide-react';
 import { TopicMeta, getCategoryById } from '../data/topics';
 import { CodeLang, getCodeSnippets } from '../data/codeSnippets';
+import { getTopicInsight } from '../data/topicInsights';
 
 interface PlaybackProps {
   stepIndex: number;
@@ -36,6 +38,7 @@ interface PlaybackProps {
 interface VisualizerShellProps {
   topic: TopicMeta;
   explanation?: string;
+  activeCodeLine?: number;
   playback?: PlaybackProps;
   controls?: React.ReactNode;
   legend?: { label: string; colorClass: string }[];
@@ -46,6 +49,7 @@ interface VisualizerShellProps {
 export function VisualizerShell({
   topic,
   explanation,
+  activeCodeLine,
   playback,
   controls,
   legend,
@@ -53,6 +57,7 @@ export function VisualizerShell({
   children,
 }: VisualizerShellProps) {
   const category = getCategoryById(topic.category);
+  const insight = getTopicInsight(topic.id);
   const [projectorMode, setProjectorMode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showCode, setShowCode] = useState(false);
@@ -280,9 +285,32 @@ export function VisualizerShell({
         </div>
       )}
 
+      {/* Key Invariant / Recurrence Box */}
+      {insight && (
+        <div className="bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+            <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+            <div>
+              <span className="font-bold mr-1.5">Key Invariant:</span>
+              <span>{insight.invariant}</span>
+              {insight.watchOut && (
+                <span className="block sm:inline sm:ml-2 text-amber-800/80 dark:text-amber-300/80">
+                  • {insight.watchOut}
+                </span>
+              )}
+            </div>
+          </div>
+          {insight.formula && (
+            <code className="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-amber-200 dark:border-amber-800/60 font-mono text-xs font-semibold text-amber-900 dark:text-amber-200 shrink-0">
+              {insight.formula}
+            </code>
+          )}
+        </div>
+      )}
+
       {/* Explanation & Stats */}
       {(explanation || stats) && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4" aria-live="polite">
           {explanation && (
             <div className="lg:col-span-2 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 rounded-2xl px-4 py-3 flex items-center gap-3">
               <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0 animate-pulse" />
@@ -365,14 +393,29 @@ export function VisualizerShell({
               </button>
             </div>
             <pre className="mt-3 text-xs font-mono leading-relaxed overflow-x-auto text-slate-200 flex-1">
-              {snippets[codeLang].split('\n').map((line, i) => (
-                <div key={i} className="flex gap-3">
-                  <span className="text-slate-600 select-none w-5 text-right shrink-0">
-                    {i + 1}
-                  </span>
-                  <span>{line}</span>
-                </div>
-              ))}
+              {snippets[codeLang].split('\n').map((line, i) => {
+                const lineNum = i + 1;
+                const isActive = activeCodeLine === lineNum;
+                return (
+                  <div
+                    key={i}
+                    className={`flex gap-3 px-2 py-0.5 rounded transition-colors ${
+                      isActive
+                        ? 'bg-blue-500/25 border-l-2 border-blue-400 text-white font-semibold'
+                        : 'border-l-2 border-transparent'
+                    }`}
+                  >
+                    <span
+                      className={`select-none w-5 text-right shrink-0 ${
+                        isActive ? 'text-blue-300' : 'text-slate-600'
+                      }`}
+                    >
+                      {lineNum}
+                    </span>
+                    <span>{line}</span>
+                  </div>
+                );
+              })}
             </pre>
           </div>
         )}

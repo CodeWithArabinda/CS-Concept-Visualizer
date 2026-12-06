@@ -6,6 +6,7 @@ export interface SearchStep {
   foundIndex: number | null;
   visited: number[];
   comparisons: number;
+  activeLine?: number;
   explanation: string;
 }
 
@@ -24,7 +25,8 @@ export function generateSearchSteps(
     high: number,
     current: number,
     foundIndex: number | null,
-    explanation: string
+    explanation: string,
+    activeLine?: number
   ) => {
     steps.push({
       array: arr,
@@ -34,6 +36,7 @@ export function generateSearchSteps(
       foundIndex,
       visited: Array.from(visited),
       comparisons,
+      activeLine,
       explanation,
     });
   };
@@ -43,14 +46,14 @@ export function generateSearchSteps(
   if (algoId === 'linear-search') {
     for (let i = 0; i < arr.length; i++) {
       comparisons++;
-      push(0, arr.length - 1, i, null, `Check index ${i}: value is ${arr[i]}.`);
+      push(0, arr.length - 1, i, null, `Check index ${i}: value is ${arr[i]}.`, 3);
       if (arr[i] === target) {
-        push(0, arr.length - 1, i, i, `Found ${target} at index ${i}!`);
+        push(0, arr.length - 1, i, i, `Found ${target} at index ${i}!`, 4);
         return steps;
       }
       visited.add(i);
     }
-    push(0, arr.length - 1, -1, null, `${target} not found in the array.`);
+    push(0, arr.length - 1, -1, null, `${target} not found in the array.`, 5);
     return steps;
   }
 
@@ -60,9 +63,9 @@ export function generateSearchSteps(
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
       comparisons++;
-      push(low, high, mid, null, `Range [${low}..${high}]: check mid index ${mid} (${arr[mid]}).`);
+      push(low, high, mid, null, `Range [${low}..${high}]: check mid index ${mid} (${arr[mid]}).`, 4);
       if (arr[mid] === target) {
-        push(low, high, mid, mid, `Found ${target} at index ${mid}!`);
+        push(low, high, mid, mid, `Found ${target} at index ${mid}!`, 6);
         return steps;
       }
       visited.add(mid);
@@ -72,7 +75,7 @@ export function generateSearchSteps(
         high = mid - 1;
       }
     }
-    push(low, high, -1, null, `${target} not found in the sorted array.`);
+    push(low, high, -1, null, `${target} not found in the sorted array.`, 11);
     return steps;
   }
 

@@ -507,6 +507,30 @@ export function TreeDSView({ topic }: { topic: TopicMeta }) {
               </button>
               <button
                 onClick={() => {
+                  const seq = [10, 20, 30, 40, 50];
+                  let r: TreeNode | null = null;
+                  const log: string[] = [];
+                  for (const v of seq) {
+                    if (topic.id === 'avl') r = insertAVL(r, v, log);
+                    else if (topic.id === 'red-black') {
+                      r = insertRB(r, v, log);
+                      r.color = 'black';
+                    } else r = insertBST(r, v);
+                  }
+                  setRoot(r);
+                  setHighlightVal(null);
+                  setExplanation(
+                    topic.id === 'bst'
+                      ? 'Inserted [10, 20, 30, 40, 50]: BST degraded into a skewed O(n) chain!'
+                      : `Inserted [10, 20, 30, 40, 50]: ${topic.title} stayed balanced at O(log n)!`
+                  );
+                }}
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 cursor-pointer"
+              >
+                Skewed [10..50]
+              </button>
+              <button
+                onClick={() => {
                   setRoot(null);
                   setHighlightVal(null);
                   setExplanation('Cleared tree.');
@@ -533,7 +557,7 @@ export function TreeDSView({ topic }: { topic: TopicMeta }) {
                     y1={n.parentY}
                     x2={n.x}
                     y2={n.y}
-                    className="stroke-slate-300 dark:stroke-slate-700"
+                    className="stroke-slate-300 dark:stroke-slate-700 transition-all duration-300 ease-out"
                     strokeWidth={2.5}
                   />
                 )
@@ -549,7 +573,7 @@ export function TreeDSView({ topic }: { topic: TopicMeta }) {
                   : '#1e293b'
                 : '#2563eb';
               return (
-                <g key={`node-${n.val}-${n.x}`}>
+                <g key={`node-${n.val}`} className="transition-all duration-300 ease-out">
                   <circle
                     cx={n.x}
                     cy={n.y}

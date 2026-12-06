@@ -50,6 +50,7 @@ export default function SearchingVisualizer({ topic }: { topic: TopicMeta }) {
     <VisualizerShell
       topic={topic}
       explanation={current.explanation}
+      activeCodeLine={current.activeLine}
       stats={[
         { label: 'Target', value: target },
         { label: 'Comparisons', value: current.comparisons },
@@ -69,12 +70,36 @@ export default function SearchingVisualizer({ topic }: { topic: TopicMeta }) {
         isAtEnd: playback.isAtEnd,
       }}
       controls={
-        <div className="flex flex-wrap items-center gap-3 w-full">
+        <div className="flex flex-wrap items-center gap-2.5 w-full">
           <button
             onClick={handleRandomize}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" /> New Array
+          </button>
+
+          <button
+            onClick={() => {
+              const bestIdx = topic.id === 'linear-search' ? 0 : Math.floor((array.length - 1) / 2);
+              const t = current.array[bestIdx];
+              setTarget(t);
+              setSearchParams({ arr: array.join(','), target: String(t) }, { replace: true });
+              playback.reset();
+            }}
+            className="px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 cursor-pointer"
+          >
+            Best Case
+          </button>
+
+          <button
+            onClick={() => {
+              setTarget(999);
+              setSearchParams({ arr: array.join(','), target: '999' }, { replace: true });
+              playback.reset();
+            }}
+            className="px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 cursor-pointer"
+          >
+            Worst (Missing)
           </button>
 
           <div className="flex items-center gap-2 text-xs font-medium">
